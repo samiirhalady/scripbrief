@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: users
+    // Document ID: {uid} (must match request.auth.uid)
+    // Fields:
+    //   - uid: string (required, immutable, must equal {uid})
+    //   - mobile: string (optional, 7..20 chars)
+    //   - email: string (optional, valid email format, <= 254 chars)
+    //   - emailVerified: bool (required)
+    //   - authMethods: list<string> (required, 1..5 items, each 1..20 chars)
+    //   - devices: list<map> (required, 0..3 items)
+    //       Each device map contains:
+    //         - deviceId: string (required, 1..100 chars)
+    //         - label: string (required, 1..120 chars)
+    //         - lastActiveAt: string (required, 1..64 chars)
+    //   - updatedAt: timestamp | string (required, if string 1..64 chars)
+    //
+    // Subcollection: users/{uid}/theses
+    // Document ID: {thesisId}
+    // Fields:
+    //   - id: string (optional, immutable if set, must equal {thesisId}, 1..128 chars)
+    //   - ticker: string (required, 1..20 chars)
+    //   - verdict: string (required, in ['Watchlist', 'Long-Term', 'Avoid'])
+    //   - mode: string (optional, in ['practice', 'live'])
+    //   - summary: string (optional, 0..5000 chars)
+    //   - bearCase: string (optional, 0..5000 chars)
+    //   - createdAt: timestamp | string (optional, immutable if set, if string 1..64 chars)
+    //   - updatedAt: timestamp | string (optional, if string 1..64 chars)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged(userId) {
+      return !('uid' in request.resource.data) ||
+        (request.resource.data.uid == request.auth.uid &&
+         request.resource.data.uid == userId);
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() >= minLen &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidTimestampOrString(val) {
+      return (val is timestamp) ||
+        (val is string && val.size() > 0 && val.size() <= 64);
+    }
+
+    function isValidAuthMethodItem(method) {
+      return method is string && method.size() > 0 && method.size() <= 20;
+    }
+
+    function isValidAuthMethodsList(methods) {
+      return methods is list &&
+        methods.size() >= 1 &&
+        methods.size() <= 5 &&
+        (methods.size() < 1 || isValidAuthMethodItem(methods[0])) &&
+        (methods.size() < 2 || isValidAuthMethodItem(methods[1])) &&
+        (methods.size() < 3 || isValidAuthMethodItem(methods[2])) &&
+        (methods.size() < 4 || isValidAuthMethodItem(methods[3])) &&
+        (methods.size() < 5 || isValidAuthMethodItem(methods[4]));
+    }
+
+    function isValidDeviceMap(device) {
+      return device is map &&
+        device.keys().hasOnly(['deviceId', 'label', 'lastActiveAt']) &&
+        device.keys().hasAll(['deviceId', 'label', 'lastActiveAt']) &&
+        device.deviceId is string &&
+        device.deviceId.size() > 0 &&
+        device.deviceId.size() <= 100 &&
+        device.label is string &&
+        device.label.size() > 0 &&
+        device.label.size() <= 120 &&
+        device.lastActiveAt is string &&
+        device.lastActiveAt.size() > 0 &&
+        device.lastActiveAt.size() <= 64;
+    }
+
+    function isValidDevicesList(devices) {
+      return devices is list &&
+        devices.size() <= 3 &&
+        (devices.size() < 1 || isValidDeviceMap(devices[0])) &&
+        (devices.size() < 2 || isValidDeviceMap(devices[1])) &&
+        (devices.size() < 3 || isValidDeviceMap(devices[2]));
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(uid) {
+      let data = request.resource.data;
+      return hasOnlyAllowedFields([
+          'uid',
+          'mobile',
+          'email',
+          'emailVerified',
+          'authMethods',
+          'devices',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'uid',
+          'emailVerified',
+          'authMethods',
+          'devices',
+          'updatedAt'
+        ]) &&
+        data.uid is string &&
+        data.uid == uid &&
+        data.uid.size() > 0 &&
+        data.uid.size() <= 128 &&
+        isValidOptionalString('mobile', 7, 20) &&
+        (!('email' in data) || isValidEmail(data.email)) &&
+        data.emailVerified is bool &&
+        isValidAuthMethodsList(data.authMethods) &&
+        isValidDevicesList(data.devices) &&
+        isValidTimestampOrString(data.updatedAt);
+    }
+
+    function isValidThesis(thesisId) {
+      let data = request.resource.data;
+      return hasOnlyAllowedFields([
+          'id',
+          'ticker',
+          'verdict',
+          'mode',
+          'summary',
+          'bearCase',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(['ticker', 'verdict']) &&
+        (!('id' in data) ||
+          (data.id is string &&
+           data.id == thesisId &&
+           data.id.size() > 0 &&
+           data.id.size() <= 128)) &&
+        data.ticker is string &&
+        data.ticker.size() > 0 &&
+        data.ticker.size() <= 20 &&
+        data.verdict is string &&
+        data.verdict in ['Watchlist', 'Long-Term', 'Avoid'] &&
+        (!('mode' in data) ||
+          (data.mode is string && data.mode in ['practice', 'live'])) &&
+        isValidOptionalString('summary', 0, 5000) &&
+        isValidOptionalString('bearCase', 0, 5000) &&
+        (!('createdAt' in data) || isValidTimestampOrString(data.createdAt)) &&
+        (!('updatedAt' in data) || isValidTimestampOrString(data.updatedAt));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) &&
+        uidUnchanged(uid) &&
+        isValidUser(uid);
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid']) &&
+        isValidUser(uid);
+      allow delete: if false;
+
+      match /theses/{thesisId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidThesis(thesisId);
+        allow update: if isOwner(uid) &&
+          isValidThesis(thesisId) &&
+          (!('createdAt' in resource.data) ||
+            request.resource.data.createdAt == resource.data.createdAt) &&
+          (!('id' in resource.data) ||
+            request.resource.data.id == resource.data.id);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

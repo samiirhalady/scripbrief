@@ -1,14 +1,16 @@
 import { useState } from 'react';
+import { ConfirmationResult } from 'firebase/auth';
 import { Smartphone, Mail, Chrome, ShieldAlert, Trash2, CheckCircle2, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AuthUser,
   MAX_DEVICES_PER_USER,
   captureUserEmail,
-  loginWithEmailOtp,
-  loginWithGoogleEmail,
-  loginWithMobileOtp,
   removeDeviceFromUser,
+  sendEmailMagicLink,
+  sendMobileOtp,
+  signInWithGooglePopup,
+  verifyMobileOtp,
 } from '../lib/authAdapter';
 import { BrandLogo } from './BrandLogo';
 import { Button } from './ui/button';
@@ -18,39 +20,66 @@ import { Badge } from './ui/badge';
 import { TabsList } from './ui/sheet';
 
 interface LoginPanelProps {
+  initialBlockedUser?: AuthUser | null;
   onAuthenticated: (user: AuthUser) => void;
 }
 
-export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
-  const [method, setMethod] = useState('mobile');
+export function LoginPanel({ initialBlockedUser = null, onAuthenticated }: LoginPanelProps) {
+  const [method, setMethod] = useState('google');
+  const [loading, setLoading] = useState(false);
+
   const [mobile, setMobile] = useState('');
-  const [mobileOtpSent, setMobileOtpSent] = useState(false);
+  const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
   const [mobileOtp, setMobileOtp] = useState('');
 
   const [email, setEmail] = useState('');
-  const [emailOtpSent, setEmailOtpSent] = useState(false);
-  const [emailOtp, setEmailOtp] = useState('');
-
-  const [googleEmail, setGoogleEmail] = useState('');
+  const [emailLinkSent, setEmailLinkSent] = useState(false);
 
   const [pendingEmailUser, setPendingEmailUser] = useState<AuthUser | null>(null);
   const [captureEmail, setCaptureEmail] = useState('');
 
-  const [blockedUser, setBlockedUser] = useState<AuthUser | null>(null);
+  const [blockedUser, setBlockedUser] = useState<AuthUser | null>(initialBlockedUser);
 
-  const handleSendMobileOtp = () => {
-    const clean = mobile.replace(/\D/g, '');
-    if (clean.length < 10) {
-      toast.error('Please enter a valid 10-digit mobile number.');
-      return;
+  const handleGooglePopup = async () => {
+    setLoading(true);
+    try {
+      const res = await signInWithGooglePopup();
+      if (res.status === 'device_limit_reached') {
+        setBlockedUser(res.user);
+        toast.error(`3-device limit reached (${MAX_DEVICES_PER_USER}/${MAX_DEVICES_PER_USER}).`);
+        return;
+      }
+      toast.success('Signed in with Google.');
+      onAuthenticated(res.user);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Google sign-in failed.');
+    } finally {
+      setLoading(false);
     }
-    setMobileOtpSent(true);
-    toast.success('Demo OTP sent to mobile: 123456 (Production uses SMS gateway / Firebase).');
   };
 
-  const handleVerifyMobile = () => {
+  const handleSendMobileOtp = async () => {
+    setLoading(true);
     try {
-      const res = loginWithMobileOtp(mobile, mobileOtp);
+      const conf = await sendMobileOtp(mobile, 'recaptcha-container');
+      setConfirmation(conf);
+      toast.success('SMS OTP sent to your mobile number.');
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : 'Could not send SMS OTP. Ensure Phone Auth is enabled in Firebase Console.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyMobile = async () => {
+    if (!confirmation) return;
+    setLoading(true);
+    try {
+      const res = await verifyMobileOtp(confirmation, mobileOtp);
       if (res.status === 'device_limit_reached') {
         setBlockedUser(res.user);
         toast.error(`3-device limit reached (${MAX_DEVICES_PER_USER}/${MAX_DEVICES_PER_USER}).`);
@@ -58,77 +87,62 @@ export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
       }
       if (res.needsEmailCapture) {
         setPendingEmailUser(res.user);
-        toast.success('Mobile verified! Please link your email address to finish setup.');
+        toast.success('Mobile verified! Please link your email address next.');
       } else {
         toast.success('Signed in via Mobile OTP.');
         onAuthenticated(res.user);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Mobile verification failed.');
+      toast.error(err instanceof Error ? err.message : 'Invalid OTP.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleCaptureEmail = () => {
+  const handleCaptureEmail = async () => {
     if (!pendingEmailUser) return;
+    setLoading(true);
     try {
-      const updated = captureUserEmail(pendingEmailUser.id, captureEmail);
-      toast.success('Email linked! You can now log in with Mobile OTP, Email OTP, or Gmail.');
+      const updated = await captureUserEmail(pendingEmailUser.uid, captureEmail);
+      toast.success('Email linked! You can now sign in with Mobile, Email Link, or Google.');
       onAuthenticated(updated);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Could not save email.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleSendEmailOtp = () => {
-    if (!email.includes('@')) {
-      toast.error('Enter a valid email address first.');
-      return;
-    }
-    setEmailOtpSent(true);
-    toast.success('Demo OTP sent to email: 123456 (Production uses SMTP / Auth provider).');
-  };
-
-  const handleVerifyEmail = () => {
+  const handleSendEmailLink = async () => {
+    setLoading(true);
     try {
-      const res = loginWithEmailOtp(email, emailOtp);
-      if (res.status === 'device_limit_reached') {
-        setBlockedUser(res.user);
-        toast.error(`3-device limit reached (${MAX_DEVICES_PER_USER}/${MAX_DEVICES_PER_USER}).`);
-        return;
-      }
-      toast.success('Signed in via Email OTP.');
-      onAuthenticated(res.user);
+      await sendEmailMagicLink(email);
+      setEmailLinkSent(true);
+      toast.success('Sign-in link sent! Open the link in your inbox on this browser.');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Email login failed.');
+      toast.error(err instanceof Error ? err.message : 'Could not send email sign-in link.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleGoogleLogin = () => {
-    try {
-      const res = loginWithGoogleEmail(googleEmail);
-      if (res.status === 'device_limit_reached') {
-        setBlockedUser(res.user);
-        toast.error(`3-device limit reached (${MAX_DEVICES_PER_USER}/${MAX_DEVICES_PER_USER}).`);
-        return;
-      }
-      toast.success('Signed in with Google / Gmail.');
-      onAuthenticated(res.user);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Google sign-in failed.');
-    }
-  };
-
-  const handleRemoveBlockedDevice = (deviceId: string) => {
+  const handleRemoveBlockedDevice = async (deviceId: string) => {
     if (!blockedUser) return;
-    const updated = removeDeviceFromUser(blockedUser.id, deviceId);
-    if (updated) {
-      setBlockedUser(null);
-      toast.success('Old device removed. Click Sign In again to register this device.');
+    setLoading(true);
+    try {
+      const updated = await removeDeviceFromUser(blockedUser.uid, deviceId);
+      if (updated) {
+        setBlockedUser(null);
+        toast.success('Old device removed. Sign in again to register this device.');
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#FAF8F5] p-6">
+      <div id="recaptcha-container" />
       <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center">
           <BrandLogo size={48} />
@@ -138,7 +152,7 @@ export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
             <Badge variant="outline" className="border-teal-200 bg-[#F0FDFA] text-[#134E4A]">
               Max {MAX_DEVICES_PER_USER} Devices / Account
             </Badge>
-            <Badge variant="secondary">Local Auth Sandbox</Badge>
+            <Badge variant="success">Firebase Auth Live</Badge>
           </div>
         </div>
 
@@ -166,6 +180,7 @@ export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
                   <Button
                     variant="outline"
                     size="sm"
+                    disabled={loading}
                     onClick={() => handleRemoveBlockedDevice(d.deviceId)}
                   >
                     <Trash2 className="h-4 w-4 text-rose-600" />
@@ -186,7 +201,7 @@ export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
                 <CardTitle className="text-base">Step 2: Link Your Email Address</CardTitle>
               </div>
               <CardDescription>
-                Mobile +91 {pendingEmailUser.mobile} verified. Add your Gmail or standard email so you can also sign in with Email + OTP later.
+                Mobile {pendingEmailUser.mobile} verified. Add your Gmail or standard email so you can also sign in via Email or Google later.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -201,12 +216,12 @@ export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
                 />
               </div>
               <div className="space-y-1.5">
-                <Button className="w-full" onClick={handleCaptureEmail}>
-                  Save Email &amp; Enter ScripBrief
+                <Button className="w-full" disabled={loading} onClick={handleCaptureEmail}>
+                  {loading ? 'Saving Email...' : 'Save Email & Enter ScripBrief'}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
                 <p className="text-xs text-slate-500">
-                  Links this email to your account and opens the ScripBrief workspace.
+                  Saves your email to your Firestore profile and opens ScripBrief.
                 </p>
               </div>
             </CardContent>
@@ -216,7 +231,7 @@ export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
             <CardHeader>
               <CardTitle className="text-base">Sign In to Your Account</CardTitle>
               <CardDescription>
-                First-time users: start with <strong>Mobile + OTP</strong>. Returning users can use Mobile, Email + OTP, or Gmail.
+                Use <strong>Sign in with Google</strong>, <strong>Mobile + SMS OTP</strong>, or <strong>Email Link</strong>.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -225,11 +240,23 @@ export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
                 onValueChange={setMethod}
                 className="w-full justify-between"
                 items={[
+                  { value: 'google', label: 'Google' },
                   { value: 'mobile', label: 'Mobile OTP' },
-                  { value: 'email', label: 'Email OTP' },
-                  { value: 'google', label: 'Gmail / Google' },
+                  { value: 'email', label: 'Email Link' },
                 ]}
               />
+
+              {method === 'google' && (
+                <div className="space-y-3">
+                  <Button className="w-full" disabled={loading} onClick={handleGooglePopup}>
+                    <Chrome className="h-4 w-4" />
+                    {loading ? 'Opening Google Sign-In...' : 'Sign in with Google'}
+                  </Button>
+                  <p className="text-xs text-slate-500">
+                    Opens the official Google account picker popup and registers this device (up to 3 devices total).
+                  </p>
+                </div>
+              )}
 
               {method === 'mobile' && (
                 <div className="space-y-4">
@@ -244,20 +271,20 @@ export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
                     />
                   </div>
 
-                  {!mobileOtpSent ? (
+                  {!confirmation ? (
                     <div className="space-y-1.5">
-                      <Button className="w-full" onClick={handleSendMobileOtp}>
+                      <Button className="w-full" disabled={loading} onClick={handleSendMobileOtp}>
                         <Smartphone className="h-4 w-4" />
-                        Send OTP to Mobile
+                        {loading ? 'Sending SMS OTP...' : 'Send SMS OTP to Mobile'}
                       </Button>
                       <p className="text-xs text-slate-500">
-                        Sends a 6-digit verification code (Demo OTP: <span className="font-mono font-semibold">123456</span>).
+                        Sends a 6-digit SMS verification code to your phone via Firebase Auth.
                       </p>
                     </div>
                   ) : (
                     <>
                       <div>
-                        <Label htmlFor="login-mobile-otp">Enter 6-Digit OTP (Demo: 123456)</Label>
+                        <Label htmlFor="login-mobile-otp">Enter 6-Digit SMS OTP</Label>
                         <Input
                           id="login-mobile-otp"
                           value={mobileOtp}
@@ -265,14 +292,9 @@ export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
                           placeholder="123456"
                         />
                       </div>
-                      <div className="space-y-1.5">
-                        <Button className="w-full" onClick={handleVerifyMobile}>
-                          Verify Mobile OTP &amp; Continue
-                        </Button>
-                        <p className="text-xs text-slate-500">
-                          First login will ask for your email address next.
-                        </p>
-                      </div>
+                      <Button className="w-full" disabled={loading} onClick={handleVerifyMobile}>
+                        {loading ? 'Verifying...' : 'Verify SMS OTP & Continue'}
+                      </Button>
                     </>
                   )}
                 </div>
@@ -281,7 +303,7 @@ export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
               {method === 'email' && (
                 <div className="space-y-4">
                   <div>
-                    <Label htmlFor="login-email">Registered Email Address</Label>
+                    <Label htmlFor="login-email">Email Address</Label>
                     <Input
                       id="login-email"
                       type="email"
@@ -291,56 +313,21 @@ export function LoginPanel({ onAuthenticated }: LoginPanelProps) {
                     />
                   </div>
 
-                  {!emailOtpSent ? (
+                  {!emailLinkSent ? (
                     <div className="space-y-1.5">
-                      <Button className="w-full" onClick={handleSendEmailOtp}>
+                      <Button className="w-full" disabled={loading} onClick={handleSendEmailLink}>
                         <Mail className="h-4 w-4" />
-                        Send OTP to Email
+                        {loading ? 'Sending Link...' : 'Send 1-Click Sign-In Link'}
                       </Button>
                       <p className="text-xs text-slate-500">
-                        Sends a 6-digit login code to your registered email (Demo OTP: <span className="font-mono font-semibold">123456</span>).
+                        Sends a passwordless verification link to your email—click it to sign in automatically.
                       </p>
                     </div>
                   ) : (
-                    <>
-                      <div>
-                        <Label htmlFor="login-email-otp">Enter 6-Digit Email OTP (Demo: 123456)</Label>
-                        <Input
-                          id="login-email-otp"
-                          value={emailOtp}
-                          onChange={(e) => setEmailOtp(e.target.value)}
-                          placeholder="123456"
-                        />
-                      </div>
-                      <Button className="w-full" onClick={handleVerifyEmail}>
-                        Verify Email OTP &amp; Sign In
-                      </Button>
-                    </>
+                    <div className="rounded-lg border border-teal-200 bg-[#F0FDFA] p-3 text-xs text-[#134E4A]">
+                      Check your inbox at <strong>{email}</strong> and click the sign-in link on this device.
+                    </div>
                   )}
-                </div>
-              )}
-
-              {method === 'google' && (
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="login-google">Gmail / Google Workspace Email</Label>
-                    <Input
-                      id="login-google"
-                      type="email"
-                      value={googleEmail}
-                      onChange={(e) => setGoogleEmail(e.target.value)}
-                      placeholder="yourname@gmail.com"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Button className="w-full" onClick={handleGoogleLogin}>
-                      <Chrome className="h-4 w-4" />
-                      Continue with Google / Gmail
-                    </Button>
-                    <p className="text-xs text-slate-500">
-                      Signs in with your Google email and counts toward your 3-device limit.
-                    </p>
-                  </div>
                 </div>
               )}
             </CardContent>

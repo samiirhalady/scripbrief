@@ -22,8 +22,9 @@ import {
 import {
   AuthUser,
   MAX_DEVICES_PER_USER,
-  getActiveUser,
   signOutCurrentDevice,
+  subscribeToAuthSession,
+  tryCompleteEmailLinkSignIn,
 } from './lib/authAdapter';
 import { DEFAULT_PROMPTS } from './data/prompts';
 import { PRACTICE_CASES } from './data/practiceData';
@@ -67,7 +68,9 @@ function loadStored<T>(key: string, fallback: T): T {
 }
 
 export function App() {
-  const [user, setUser] = useState<AuthUser | null>(() => getActiveUser());
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [blockedUser, setBlockedUser] = useState<AuthUser | null>(null);
   const [section, setSection] = useState<NavSection>('overview');
   const [mode, setMode] = useState<AppMode>('practice');
   const [caseId, setCaseId] = useState<string>(PRACTICE_CASES[0].id);
@@ -82,6 +85,34 @@ export function App() {
   const [theses, setTheses] = useState<SavedThesis[]>(() =>
     loadStored('scripbrief_theses', [])
   );
+
+  useEffect(() => {
+    tryCompleteEmailLinkSignIn()
+      .then((res) => {
+        if (res?.status === 'ok') {
+          setUser(res.user);
+          toast.success('Signed in via Email Link.');
+        } else if (res?.status === 'device_limit_reached') {
+          setBlockedUser(res.user);
+        }
+      })
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Email link sign-in failed.');
+      });
+
+    const unsub = subscribeToAuthSession(
+      (u) => {
+        setUser(u);
+        setAuthReady(true);
+      },
+      (blocked) => {
+        setBlockedUser(blocked);
+        setUser(null);
+        setAuthReady(true);
+      }
+    );
+    return () => unsub();
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('scripbrief_ai_config', JSON.stringify(aiConfig));
@@ -118,17 +149,25 @@ export function App() {
     toast.success('Thesis removed.');
   };
 
-  const handleSignOut = () => {
-    signOutCurrentDevice();
+  const handleSignOut = async () => {
+    await signOutCurrentDevice(user?.uid);
     setUser(null);
     toast.success('Signed out of this device.');
   };
+
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] text-sm text-slate-600">
+        Checking session...
+      </div>
+    );
+  }
 
   if (!user) {
     return (
       <>
         <Toaster position="top-right" richColors />
-        <LoginPanel onAuthenticated={(u) => setUser(u)} />
+        <LoginPanel initialBlockedUser={blockedUser} onAuthenticated={(u) => setUser(u)} />
       </>
     );
   }
@@ -175,7 +214,7 @@ export function App() {
       <div className="space-y-3">
         <div className="rounded-lg border border-stone-200 bg-[#FAF8F5] p-3 text-xs">
           <div className="truncate font-semibold text-slate-900">
-            {user.email ?? `+91 ${user.mobile}`}
+            {user.email ?? user.mobile}
           </div>
           <div className="mt-1 flex items-center justify-between text-slate-500">
             <span className="inline-flex items-center gap-1">

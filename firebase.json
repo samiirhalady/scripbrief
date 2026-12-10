@@ -1,0 +1,20 @@
+{
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "ScripBrief",
+        "supportEmail": "samiirh@gmail.com",
+        "authorizedRedirectUris": [
+          "https://nomadic-set-jx6pd.firebaseapp.com/__/auth/handler",
+          "https://scripbrief.netlify.app",
+          "http://localhost:5173"
+        ]
+      }
+    }
+  },
+  "firestore": {
+    "database": "ai-studio-1a67b729-8299-4a41-be08-2c5a4a55aa1c",
+    "rules": "firestore.rules"
+  }
+}
