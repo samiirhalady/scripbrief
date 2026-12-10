@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ConfirmationResult } from 'firebase/auth';
-import { Smartphone, Mail, Chrome, ShieldAlert, Trash2, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Smartphone, Mail, Chrome, ShieldAlert, Trash2, CheckCircle2, ArrowRight, Sparkles, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AuthUser,
@@ -333,6 +333,34 @@ export function LoginPanel({ initialBlockedUser = null, onAuthenticated }: Login
             </CardContent>
           </Card>
         )}
+
+        <Card className="border-teal-200/80 bg-[#F0FDFA]/60">
+          <CardContent className="p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#134E4A]">
+                <Sparkles className="h-4 w-4 text-[#0D9488]" />
+                New to ScripBrief? Join the Program
+              </span>
+              <Badge variant="outline" className="border-teal-200 bg-white text-[#134E4A]">
+                6 Live Sessions + App + Gem
+              </Badge>
+            </div>
+            <p className="text-xs leading-relaxed text-slate-600">
+              Learn how to pair ChatGPT, Screener.in &amp; Upstox for A-Group research, morning news filtering, policy mapping, and risk math.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href="https://wa.me/?text=Hi%20Samiir%2C%20I%27d%20like%20to%20enroll%20in%20the%20ScripBrief%20AI%20Equity%20Research%20program!"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md bg-[#134E4A] px-3 text-xs font-medium text-white hover:bg-[#115E59]"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Request Access / Enroll via WhatsApp
+              </a>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
