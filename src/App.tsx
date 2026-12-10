@@ -68,6 +68,9 @@ function loadStored<T>(key: string, fallback: T): T {
 }
 
 export function App() {
+  const isDemoLink =
+    typeof window !== 'undefined' &&
+    ['1', 'true'].includes(new URLSearchParams(window.location.search).get('demo') ?? '');
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [blockedUser, setBlockedUser] = useState<AuthUser | null>(null);
@@ -87,6 +90,10 @@ export function App() {
   );
 
   useEffect(() => {
+    if (isDemoLink) {
+      setAuthReady(true);
+      return;
+    }
     tryCompleteEmailLinkSignIn()
       .then((res) => {
         if (res?.status === 'ok') {
@@ -163,7 +170,7 @@ export function App() {
     );
   }
 
-  if (!user) {
+  if (!isDemoLink && !user) {
     return (
       <>
         <Toaster position="top-right" richColors />
@@ -212,25 +219,40 @@ export function App() {
       </div>
 
       <div className="space-y-3">
-        <div className="rounded-lg border border-stone-200 bg-[#FAF8F5] p-3 text-xs">
-          <div className="truncate font-semibold text-slate-900">
-            {user.email ?? user.mobile}
+        {user ? (
+          <div className="rounded-lg border border-stone-200 bg-[#FAF8F5] p-3 text-xs">
+            <div className="truncate font-semibold text-slate-900">
+              {user.email ?? user.mobile}
+            </div>
+            <div className="mt-1 flex items-center justify-between text-slate-500">
+              <span className="inline-flex items-center gap-1">
+                <Laptop className="h-3.5 w-3.5" />
+                {user.devices.length}/{MAX_DEVICES_PER_USER} devices
+              </span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1 font-medium text-[#134E4A] hover:underline"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign out
+              </button>
+            </div>
           </div>
-          <div className="mt-1 flex items-center justify-between text-slate-500">
-            <span className="inline-flex items-center gap-1">
-              <Laptop className="h-3.5 w-3.5" />
-              {user.devices.length}/{MAX_DEVICES_PER_USER} devices
-            </span>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex items-center gap-1 font-medium text-[#134E4A] hover:underline"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign out
-            </button>
+        ) : (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs">
+            <div className="font-semibold text-amber-900">Demo Preview Mode</div>
+            <div className="mt-1 flex items-center justify-between text-amber-800">
+              <span>No login required</span>
+              <a
+                href="/"
+                className="font-medium text-[#134E4A] underline"
+              >
+                Sign in
+              </a>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="rounded-lg border border-teal-200/80 bg-[#F0FDFA] p-3 text-xs text-slate-700">
           <div className="font-semibold text-[#134E4A]">Educational Tool Only</div>
