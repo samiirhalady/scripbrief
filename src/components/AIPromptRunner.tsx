@@ -60,19 +60,19 @@ export function AIPromptRunner({
   };
 
   return (
-    <Card>
-      <CardHeader className="pb-4">
+    <Card className="overflow-hidden border-teal-200">
+      <CardHeader className="border-b border-teal-100 bg-[#F0FDFA]/70 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <CardTitle className="text-base">{title}</CardTitle>
+            <CardTitle className="text-base text-[#134E4A]">{title}</CardTitle>
             <CardDescription className="mt-1">{description}</CardDescription>
           </div>
-          <Badge variant={isCopyMode ? 'secondary' : 'success'}>
+          <Badge variant={isCopyMode ? 'warning' : 'success'}>
             {isCopyMode ? 'Copy-Prompt (₹0)' : `Live: ${aiConfig.provider.toUpperCase()}`}
           </Badge>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 pt-5">
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
           <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-slate-500">
             <span className="inline-flex items-center gap-1.5">

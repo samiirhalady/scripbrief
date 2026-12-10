@@ -141,13 +141,13 @@ export function LoginPanel({ initialBlockedUser = null, onAuthenticated }: Login
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#FAF8F5] p-6">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#F0FDFA]/60 via-[#FAF8F5] to-[#FFFBEB]/60 p-6">
       <div id="recaptcha-container" />
       <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center">
           <BrandLogo size={48} />
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">ScripBrief</h1>
-          <p className="mt-1 text-sm text-slate-600">AI Equity Research &amp; Decision Desk</p>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#134E4A]">ScripBrief</h1>
+          <p className="mt-1 text-sm font-medium text-[#B45309]">AI Equity Research &amp; Decision Desk</p>
           <div className="mt-2 flex items-center gap-2">
             <Badge variant="outline" className="border-teal-200 bg-[#F0FDFA] text-[#134E4A]">
               Max {MAX_DEVICES_PER_USER} Devices / Account
@@ -334,14 +334,14 @@ export function LoginPanel({ initialBlockedUser = null, onAuthenticated }: Login
           </Card>
         )}
 
-        <Card className="border-teal-200/80 bg-[#F0FDFA]/60">
+        <Card className="border-amber-300 bg-gradient-to-r from-[#FFFBEB] to-[#F0FDFA]/60">
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#134E4A]">
-                <Sparkles className="h-4 w-4 text-[#0D9488]" />
+                <Sparkles className="h-4 w-4 text-[#D97706]" />
                 New to ScripBrief? Join the Program
               </span>
-              <Badge variant="outline" className="border-teal-200 bg-white text-[#134E4A]">
+              <Badge className="border-amber-300 bg-amber-100 text-amber-900">
                 6 Live Sessions + App + Gem
               </Badge>
             </div>

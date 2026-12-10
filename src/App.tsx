@@ -184,11 +184,11 @@ export function App() {
   const SidebarContent = (
     <div className="flex h-full flex-col justify-between p-4">
       <div>
-        <div className="mb-6 flex items-center gap-2.5 px-2">
+        <div className="mb-6 flex items-center gap-2.5 rounded-xl border border-teal-200 bg-gradient-to-r from-[#F0FDFA] to-[#FFFBEB] p-2.5">
           <BrandLogo size={36} />
           <div>
-            <div className="text-base font-bold tracking-tight text-slate-900">ScripBrief</div>
-            <div className="text-[11px] text-slate-500">AI Equity Research Desk</div>
+            <div className="text-base font-bold tracking-tight text-[#134E4A]">ScripBrief</div>
+            <div className="text-[11px] font-medium text-[#B45309]">AI Equity Research Desk</div>
           </div>
         </div>
 
@@ -269,7 +269,7 @@ export function App() {
       <Toaster position="top-right" richColors />
 
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-stone-200 bg-white lg:block">
+      <aside className="hidden w-64 shrink-0 border-r border-teal-200/80 bg-gradient-to-b from-white via-white to-[#F0FDFA]/50 lg:block">
         {SidebarContent}
       </aside>
 
@@ -280,7 +280,8 @@ export function App() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-white px-6 py-3">
+        <div className="h-1 w-full bg-gradient-to-r from-[#134E4A] via-[#0D9488] to-[#D97706]" />
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-teal-100 bg-white/95 px-6 py-3 backdrop-blur-sm">
           <div className="flex items-center gap-3">
             <Button
               variant="outline"
@@ -314,12 +315,12 @@ export function App() {
               </div>
             )}
 
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="inline-flex rounded-lg border border-teal-200 bg-[#F0FDFA] p-1">
               <button
                 type="button"
                 onClick={() => handleModeToggle('practice')}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                  mode === 'practice' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                  mode === 'practice' ? 'bg-[#D97706] text-white shadow-sm' : 'text-slate-700 hover:text-[#134E4A]'
                 }`}
               >
                 Practice
@@ -328,7 +329,7 @@ export function App() {
                 type="button"
                 onClick={() => handleModeToggle('live')}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                  mode === 'live' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                  mode === 'live' ? 'bg-[#134E4A] text-white shadow-sm' : 'text-slate-700 hover:text-[#134E4A]'
                 }`}
               >
                 Live
