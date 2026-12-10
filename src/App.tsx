@@ -300,7 +300,7 @@ export function App() {
 
           <div className="flex flex-wrap items-center gap-3">
             {mode === 'practice' && (
-              <div className="w-48">
+              <div className="w-56">
                 <Select
                   aria-label="Practice Case Study"
                   value={caseId}
