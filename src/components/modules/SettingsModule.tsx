@@ -66,7 +66,7 @@ export function SettingsModule({
         stageLabel="Session 6 & Setup"
         goal="Connect any AI provider (or stay on ₹0 Copy-Prompt Mode) and customize your prompt templates"
         steps={[
-          'Keep "Copy-Prompt Mode (₹0)" to use your free ChatGPT/Gemini web account, or enter an API key for in-app briefs.',
+          'Keep "Copy-Prompt Mode (₹0)" to use your free Claude/ChatGPT web account, or enter an API key for in-app briefs.',
           'Click "Save AI Settings to Browser" — your key never leaves your own device.',
           'Use the Prompt Registry Studio below to edit, export, or reset any module’s prompt.',
         ]}
@@ -78,7 +78,7 @@ export function SettingsModule({
             <div>
               <CardTitle className="text-base">Agnostic AI Provider Configuration</CardTitle>
               <CardDescription className="mt-1">
-                Keys are stored only in your browser localStorage. Use Copy-Prompt Mode for ₹0 cost with ChatGPT/Gemini web.
+                Keys are stored only in your browser localStorage. Use Copy-Prompt Mode for ₹0 cost with Claude/ChatGPT web.
               </CardDescription>
             </div>
             <Badge variant="outline">BYOK / Zero Lock-In</Badge>
@@ -92,7 +92,7 @@ export function SettingsModule({
               value={draft.provider}
               onChange={(e) => handleProviderChange(e.target.value as AIProviderId)}
             >
-              <option value="copy">Copy-Prompt Mode (₹0 — Paste into ChatGPT / Gemini Web)</option>
+              <option value="copy">Copy-Prompt Mode (₹0 — Paste into Claude / ChatGPT Web)</option>
               <option value="openai">OpenAI (ChatGPT API)</option>
               <option value="gemini">Google Gemini API</option>
               <option value="anthropic">Anthropic Claude API</option>

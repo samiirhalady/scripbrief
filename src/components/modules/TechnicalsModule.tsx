@@ -200,12 +200,12 @@ export function TechnicalsModule({ mode, activeCase, aiConfig, promptTemplate }:
         promptText={generatedPrompt}
         primaryLabel={
           aiConfig.provider === 'copy'
-            ? 'Copy Technical Structure Prompt (Paste in ChatGPT)'
+            ? 'Copy Technical Structure Prompt (Paste in Claude)'
             : 'Check Trend & Overextension Risk Below'
         }
         expectationText={
           aiConfig.provider === 'copy'
-            ? 'Copies your chart metrics + prompt. Paste into ChatGPT to get trend regime, overextension risk, and invalidation levels.'
+            ? 'Copies your chart metrics + prompt. Paste into Claude to get trend regime, overextension risk, and invalidation levels.'
             : 'Evaluates trend regime, overextension risk, and an objective patience/invalidation plan below.'
         }
       />

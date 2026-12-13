@@ -329,12 +329,12 @@ export function RiskJournalModule({ mode, aiConfig, promptTemplate }: RiskJourna
         promptText={generatedPrompt}
         primaryLabel={
           aiConfig.provider === 'copy'
-            ? 'Copy Tradebook Audit Prompt (Paste in ChatGPT)'
+            ? 'Copy Tradebook Audit Prompt (Paste in Claude)'
             : 'Diagnose Behavioral Leaks Below'
         }
         expectationText={
           aiConfig.provider === 'copy'
-            ? 'Copies your trade stats + rows. Paste into ChatGPT to identify your top 3 leaks and rules for next week.'
+            ? 'Copies your trade stats + rows. Paste into Claude to identify your top 3 leaks and rules for next week.'
             : 'Generates your top 3 behavioral leaks, what is working, and 3 rules for next week below.'
         }
       />

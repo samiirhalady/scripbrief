@@ -129,12 +129,12 @@ export function PromptLabModule({ mode, activeCase, aiConfig, promptTemplate }: 
         promptText={generatedPrompt}
         primaryLabel={
           aiConfig.provider === 'copy'
-            ? 'Copy Grounded Prompt (Paste in ChatGPT/Gemini)'
+            ? 'Copy Grounded Prompt (Paste in Claude/ChatGPT)'
             : 'Run Grounded Analysis Below'
         }
         expectationText={
           aiConfig.provider === 'copy'
-            ? 'Copies the anti-hallucination prompt + source data. Paste into ChatGPT to get 3 strengths, 3 risks, and missing metrics.'
+            ? 'Copies the anti-hallucination prompt + source data. Paste into Claude to get 3 strengths, 3 risks, and missing metrics.'
             : 'Generates 3 strengths, 3 risks, and missing metrics directly below using only your source data.'
         }
       />

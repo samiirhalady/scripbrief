@@ -213,12 +213,12 @@ export function FundamentalsModule({
             promptText={generatedPeerPrompt}
             primaryLabel={
               aiConfig.provider === 'copy'
-                ? `Copy ${curPeerATicker} vs ${curPeerBTicker} Prompt (Paste in ChatGPT)`
+                ? `Copy ${curPeerATicker} vs ${curPeerBTicker} Prompt (Paste in Claude)`
                 : `Compare ${curPeerATicker} vs ${curPeerBTicker} Below`
             }
             expectationText={
               aiConfig.provider === 'copy'
-                ? 'Copies both tables + comparison prompt. Paste into ChatGPT for a side-by-side quality and valuation verdict.'
+                ? 'Copies both tables + comparison prompt. Paste into Claude for a side-by-side quality and valuation verdict.'
                 : 'Generates a side-by-side comparison of margins, ROCE, valuation, and risks below.'
             }
           />
@@ -362,12 +362,12 @@ export function FundamentalsModule({
         promptText={generatedPrompt}
         primaryLabel={
           aiConfig.provider === 'copy'
-            ? 'Copy Fundamental Audit Prompt (Paste in ChatGPT)'
+            ? 'Copy Fundamental Audit Prompt (Paste in Claude)'
             : 'Generate Fundamental & Bear-Case Brief Below'
         }
         expectationText={
           aiConfig.provider === 'copy'
-            ? 'Copies the financial table + audit prompt. Paste into ChatGPT for a 1-page quality, red-flag, and Bear-Case brief.'
+            ? 'Copies the financial table + audit prompt. Paste into Claude for a 1-page quality, red-flag, and Bear-Case brief.'
             : 'Generates a structured quality check, red-flag scan, valuation check, and Bear Case below.'
         }
       />
@@ -399,12 +399,12 @@ export function FundamentalsModule({
         promptText={generatedInsiderPrompt}
         primaryLabel={
           aiConfig.provider === 'copy'
-            ? 'Copy Bulk / Insider Check Prompt (Paste in ChatGPT)'
+            ? 'Copy Bulk / Insider Check Prompt (Paste in Claude)'
             : 'Analyze Bulk / Insider Signal Below'
         }
         expectationText={
           aiConfig.provider === 'copy'
-            ? 'Copies the deal notes + prompt. Paste into ChatGPT to separate real conviction from routine fund rebalancing.'
+            ? 'Copies the deal notes + prompt. Paste into Claude to separate real conviction from routine fund rebalancing.'
             : 'Evaluates whether the deal looks like genuine accumulation or routine rebalancing.'
         }
       />

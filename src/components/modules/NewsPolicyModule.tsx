@@ -130,12 +130,12 @@ export function NewsPolicyModule({
             promptText={generatedNewsPrompt}
             primaryLabel={
               aiConfig.provider === 'copy'
-                ? 'Copy Fact-Check Prompt (Paste in ChatGPT)'
+                ? 'Copy Fact-Check Prompt (Paste in Claude)'
                 : 'Run 3-Minute Fact-Check Below'
             }
             expectationText={
               aiConfig.provider === 'copy'
-                ? 'Copies the fact-checker prompt. Paste into ChatGPT to separate real corporate triggers from TV hype.'
+                ? 'Copies the fact-checker prompt. Paste into Claude to separate real corporate triggers from TV hype.'
                 : 'Displays a 4-part fact-check separating real triggers, earnings timeline, and trap risks.'
             }
           />
@@ -181,12 +181,12 @@ export function NewsPolicyModule({
             promptText={generatedPolicyPrompt}
             primaryLabel={
               aiConfig.provider === 'copy'
-                ? 'Copy Policy Impact Prompt (Paste in ChatGPT)'
+                ? 'Copy Policy Impact Prompt (Paste in Claude)'
                 : 'Map Policy Winners & Risks Below'
             }
             expectationText={
               aiConfig.provider === 'copy'
-                ? 'Copies the policy-mapping prompt. Paste into ChatGPT to see first-order winners, losers, and execution risks.'
+                ? 'Copies the policy-mapping prompt. Paste into Claude to see first-order winners, losers, and execution risks.'
                 : 'Generates a breakdown of sector winners, headwinds, duration, and execution risks below.'
             }
           />

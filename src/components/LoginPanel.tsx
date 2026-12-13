@@ -346,7 +346,7 @@ export function LoginPanel({ initialBlockedUser = null, onAuthenticated }: Login
               </Badge>
             </div>
             <p className="text-xs leading-relaxed text-slate-600">
-              Learn how to pair ChatGPT, Screener.in &amp; Upstox for A-Group research, morning news filtering, policy mapping, and risk math.
+              Learn how to pair Claude (plus ChatGPT/Gemini), Screener.in &amp; Upstox for A-Group research, morning news filtering, policy mapping, and risk math.
             </p>
             <div className="flex flex-wrap gap-2">
               <a

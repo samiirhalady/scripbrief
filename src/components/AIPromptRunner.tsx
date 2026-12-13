@@ -39,7 +39,7 @@ export function AIPromptRunner({
       if (result.modeUsed === 'copy') {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-        toast.success('Copied! Now paste this into ChatGPT, Gemini, or Claude to read your brief.');
+        toast.success('Copied! Now paste this into Claude, ChatGPT, or Gemini to read your brief.');
       } else {
         setResponse(result.responseText ?? '');
         toast.success('AI brief generated below.');
@@ -99,7 +99,7 @@ export function AIPromptRunner({
               {isCopyMode ? (
                 <>
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                  {primaryLabel ?? 'Copy Prompt for ChatGPT / Gemini'}
+                  {primaryLabel ?? 'Copy Prompt for Claude / ChatGPT'}
                 </>
               ) : (
                 <>
@@ -118,7 +118,7 @@ export function AIPromptRunner({
           <p className="text-xs text-slate-500">
             {expectationText ??
               (isCopyMode
-                ? 'Clicking copies the full prompt + data to your clipboard. Paste it into ChatGPT or Gemini to get your structured brief.'
+                ? 'Clicking copies the full prompt + data to your clipboard. Paste it into Claude, ChatGPT, or Gemini to get your structured brief.'
                 : 'Clicking sends only the data shown above to your connected AI key and displays the brief right below.')}
           </p>
         </div>
